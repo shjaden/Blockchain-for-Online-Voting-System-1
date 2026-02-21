@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Secure Online Voting System</title>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Web3.js -->
+<script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+
+<style>
+body{
+  margin:20px;
+  font-family:'Roboto',sans-serif;
+  background:#f9f9f9;
+  color:#8c4545;
+  display:flex;
+  justify-content:center;
+}
+.container{
+  background:#fff;
+  padding:30px 40px;
+  border-radius:15px;
+  box-shadow:5px 5px 20px rgba(165,65,65,0.15);
+  width:100%;
+  max-width:650px;
+}
+.card{
+  border:1.5px solid #d87575;
+  border-radius:12px;
+  padding:25px 30px;
+  margin-bottom:25px;
+}
+button{
+  width:100%;
+  padding:12px;
+  background:linear-gradient(135deg,#8c4545,#b76363);
+  border:none;
+  border-radius:10px;
+  color:#fff;
+  font-weight:700;
+  cursor:pointer;
+  margin-top:10px;
+}
+button:hover{
+  background:linear-gradient(135deg,#a04444,#c05a5a);
+}
+input{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border:1.5px solid #8c4545;
+  border-radius:8px;
+}
+.vote-note{
+  background:#fff3cd;
+  border-left:5px solid #ffc107;
+  padding:10px;
+  margin-bottom:15px;
+}
+#logoutBtn{
+  display:none;
+  background:#666;
+}
+footer{
+  text-align:center;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1 style="text-align:center;">🗳️ Online Voting System</h1>
+<p style="text-align:center;">Secure • Transparent • Blockchain-Based</p>
+
+<!-- AUTH CARD -->
+<div class="card" id="authCard">
+  <h3>Voter Registration</h3>
+  <input type="text" id="fullName" placeholder="Full Name" required />
+  <input type="date" id="dob" required/>
+  <input type="text" id="voterIdInput" placeholder="Enter Voter ID" required />
+  <button onclick="loginVoter()">Register</button>
+  <p id="authMsg"></p>
+</div>
+
+<!-- VOTE CARD -->
+<div class="card" id="voteCard" style="display:none;">
+  <h3>Cast Your Vote</h3>
+  <p class="vote-note">You can vote only once. Your vote is securely recorded.</p>
+
+  <div id="positions"></div>
+
+  <label>
+    <input type="checkbox" id="acceptTerms" />
+    I agree to Terms & Conditions
+  </label>
+
+  <button onclick="submitVote()">Submit Vote</button>
+  <button onclick="goBack()" style="background:#666;">← Back</button>
+  <button id="logoutBtn" onclick="logout()">LogOut</button>
+  <p id="voteMsg"></p>
+</div>
+
+<!-- RESULTS -->
+<div class="card">
+  <h3>📊 Live Voting Results</h3>
+  <canvas id="voteChart"></canvas>
+</div>
+
+<footer>&copy; 2026 Blockchain Voting System</footer>
+</div>
+
+<script>
+// ================= VARIABLES =================
+let sessionVoter = null;
+
+const candidates = {
+  President: [
+    { name: "John Doe" },
+    { name: "Emma Watson" }
+  ],
+  PrimeMinister: [
+    { name: "Alex Sharma" },
+    { name: "Maya Rai" }
+  ],
+  Mayor: [
+    { name: "Sita Thapa" },
+    { name: "Ram KC" }
+  ]
+};
+
+// ================= LOGIN =================
+function loginVoter(){
+  const id = document.getElementById('voterIdInput').value.trim();
+  if(!id){
+    document.getElementById('authMsg').textContent = "Enter Voter ID";
+    return;
+  }
+  sessionVoter = id;
+  document.getElementById('authCard').style.display = 'none';
+  document.getElementById('voteCard').style.display = 'block';
+}
+
+// ================= DISPLAY CANDIDATES =================
+function displayCandidates(){
+  const container = document.getElementById('positions');
+  container.innerHTML = "";
+  Object.keys(candidates).forEach(pos => {
+    let html = `<h4>${pos}</h4>`;
+    candidates[pos].forEach(c => {
+      html += `
+        <label>
+          <input type="radio" name="${pos}" value="${c.name}">
+          ${c.name}
+        </label><br>
+      `;
+    });
+    container.innerHTML += html + "<hr>";
+  });
+}
+
+// ================= CHART =================
+let voteLedger = [];
+let voteChart;
+
+function getAllCandidateNames(){
+  let names = [];
+  Object.values(candidates).forEach(list=>{
+    list.forEach(c=>names.push(c.name));
+  });
+  return names;
+}
+
+function initChart(){
+  const ctx = document.getElementById('voteChart').getContext('2d');
+  const labels = getAllCandidateNames();
+  voteChart = new Chart(ctx,{
+    type:'bar',
+    data:{
+      labels: labels,
+      datasets:[{
+        label:'Votes',
+        data: Array(labels.length).fill(0),
+        backgroundColor:['#007bff','#28a745','#ffc107','#ff6384','#36a2eb','#ff9f40']
+      }]
+    },
+    options:{
+      responsive:true,
+      scales:{y:{beginAtZero:true, stepSize:1}}
+    }
+  });
+}
+
+function addVote(candidate){
+  voteLedger.push(candidate);
+  updateChart();
+}
+
+function updateChart(){
+  const labels = voteChart.data.labels;
+  voteChart.data.datasets[0].data =
+    labels.map(name => voteLedger.filter(v => v === name).length);
+  voteChart.update();
+}
+
+// ================= WEB3 / BLOCKCHAIN =================
+let votingContract;
+let accounts = [];
+
+const contractAddress = "0x1234567890AbcdEF1234567890aBcdef12345678"; 
+const contractABI = [
+  {
+    "inputs":[
+      {"internalType":"bytes32","name":"_president","type":"bytes32"},
+      {"internalType":"bytes32","name":"_primeMinister","type":"bytes32"},
+      {"internalType":"bytes32","name":"_mayor","type":"bytes32"}
+    ],
+    "name":"castVote",
+    "outputs":[],
+    "stateMutability":"nonpayable",
+    "type":"function"
+  }
+];
+
+async function initBlockchain(){
+  if(window.ethereum){
+    window.web3 = new Web3(window.ethereum);
+    try {
+      accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      votingContract = new window.web3.eth.Contract(contractABI, contractAddress);
+      console.log("✅ MetaMask connected:", accounts[0]);
+    } catch(err){
+      console.error(err);
+      alert("❌ MetaMask connection failed");
+    }
+  } else {
+    alert("❌ Install MetaMask to use this app!");
+  }
+}
+
+initBlockchain();
+
+// SHA-256 hashing
+async function sha256(message){
+  const msgBuffer = new TextEncoder().encode(message);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+  return '0x'+Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// ================= SUBMIT VOTE =================
+async function submitVote(){
+  const voteMsg = document.getElementById('voteMsg');
+
+  if(!sessionVoter){
+    alert("Login first");
+    return;
+  }
+
+  if(!document.getElementById('acceptTerms').checked){
+    voteMsg.textContent = "Accept terms first";
+    return;
+  }
+
+  if(localStorage.getItem('voted_'+sessionVoter)){
+    voteMsg.textContent = "You already voted!";
+    return;
+  }
+
+  if(!votingContract || accounts.length===0){
+    voteMsg.textContent = "Connect MetaMask first";
+    return;
+  }
+
+  const positions = Object.keys(candidates);
+  const voteData = {};
+
+  for(const pos of positions){
+    const choice = document.querySelector(`input[name="${pos}"]:checked`);
+    if(!choice){
+      voteMsg.textContent = `Select ${pos}`;
+      return;
+    }
+    voteData[pos] = choice.value;
+  }
+
+  voteMsg.textContent = "⏳ Confirm transaction in MetaMask...";
+
+  try{
+    const presHash = await sha256(voteData['President']);
+    const primeHash = await sha256(voteData['PrimeMinister']);
+    const mayorHash = await sha256(voteData['Mayor']);
+
+    await votingContract.methods.castVote(presHash, primeHash, mayorHash)
+      .send({ from: accounts[0], gas: 500000 })
+      .on('receipt', receipt => {
+        voteMsg.textContent = "✅ Vote submitted successfully on blockchain!";
+        localStorage.setItem('voted_'+sessionVoter,'true');
+        document.getElementById('logoutBtn').style.display = 'block';
+        for(const pos in voteData) addVote(voteData[pos]);
+      })
+      .on('error', err=>{
+        console.error(err);
+        voteMsg.textContent = "❌ Transaction failed or rejected";
+      });
+  } catch(err){
+    console.error(err);
+    voteMsg.textContent = "❌ Error sending transaction";
+  }
+}
+
+// GOBACK //
+
+function goBack(){
+  sessionVoter = null;
+  document.getElementById('authCard').style.display='block';
+  document.getElementById('voteCard').style.display='none';
+  document.getElementById('logoutBtn').style.display='none';
+}
+
+// ================= LOGOUT =================
+function logout(){
+  sessionVoter = null;
+  document.getElementById('authCard').style.display='block';
+  document.getElementById('voteCard').style.display='none';
+  document.getElementById('logoutBtn').style.display='none';
+}
+
+// ================= INIT =================
+window.onload = () => {
+  initChart();
+  displayCandidates();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+body {
+    margin: 20px;
+    font-family: 'Roboto', sans-serif;
+    background-color: #f9f9f9;
+    color: #333;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(140,69,69,0.15);
+    padding: 40px 50px;
+    box-sizing: border-box;
+}
+
+.dashboard-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.main-title {
+    font-size: 36px;
+    font-weight: 700;
+    color: #8c4545;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    font-size: 15px;
+    color: #8c4545;
+}
+
+.card {
+    border: 1.5px solid #d87575;
+    border-radius: 12px;
+    padding: 25px 30px;
+    margin-bottom: 30px;
+    box-sizing: border-box;
+}
+
+.card h3 {
+    color: #8c4545;
+    margin-bottom: 20px;
+    font-weight: 700;
+    text-align: center;
+}
+
+input[type="text"],
+input[type="date"] {
+    width: 100%;
+    padding: 12px 15px;
+    margin-bottom: 15px;
+    border: 1.5px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus {
+    border-color: #8c4545;
+    outline: none;
+}
+
+button {
+    width: 100%;
+    padding: 14px 0;
+    background: linear-gradient(135deg, #8c4545, #b76363);
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+button:hover {
+    background: linear-gradient(135deg, #a04444, #c05a5a);
+}
