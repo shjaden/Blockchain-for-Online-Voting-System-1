@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Panel - Blockchain Voting</title>
+  <!-- Web3.js -->
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <!-- Admin JS -->
+  <script src="admin.js" defer></script>
+  <style>
+    #admin-controls { display: none; margin-top: 20px; }
+    button { padding: 10px 15px; margin: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Admin Dashboard</h2>
+
+  <!-- Connect wallet button -->
+  <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+  <p id="account"></p>
+  <p id="status">Election Status: Unknown</p>
+
+  <!-- Admin actions -->
+  <div id="admin-controls">
+    <button onclick="startElection()">Start Election</button>
+    <button onclick="stopElection()">Stop Election</button>
+  </div>
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 // Web3 / Blockchain Setup
 
 let votingContract;

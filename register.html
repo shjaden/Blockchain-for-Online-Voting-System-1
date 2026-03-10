@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <style>header h1 {
+    font-size: 35px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    margin-top: 1px;
+    text-shadow: 0 0 10px #fff;
+}
+</style>
+<meta charset="UTF-8">
+<title>Register - Blockchain Voting</title>
+<link rel="stylesheet" href="style.css">
+<script src="js/session.js"></script>
+<script src="app.js"></script>
+</head>
+<body>
+
+<nav>
+    <div>Online Voting System</div>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="register.html">Register</a>
+        <a href="vote.html">Vote</a>
+        <a href="session.js">Log Out</a>
+    </div>
+</nav>
+
+<div class="container">
+    <header><h1>Register as Voter</h1></header>
+
+    <div class="card">
+        <h3>Voter Information</h3>
+        <input type="text" class="input" placeholder="Full Name">
+        <input type="text" class="input" placeholder="Date of Birth (DOB)">
+        <input type="text" class="input" placeholder="Voter ID">
+        <button class="button button-register" onclick="alert('Voter Registered Successfully!')">Submit</button>
+    </div>
+
+    <footer>&copy; 2025 Blockchain Voting System. All rights reserved.</footer>
+</div>
+
+
+
+<script>
+// Registration logic
+function registerVoter() {
+    const fullName = document.getElementById("fullName").value.trim();
+    const dob = document.getElementById("dob").value;
+    const voterId = document.getElementById("voterId").value.trim();
+
+    if (!fullName || !dob || !voterId) {
+        alert("Please fill all fields.");
+        return;
+    }
+
+    // Age check
+    const birthDate = new Date(dob);
+    const today = new Date();
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const m = today.getMonth() - birthDate.getMonth();
+    if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+        age--;
+    }
+    if (age < 18) {
+        alert("You must be 18 or older to register.");
+        return;
+    }
+
+    // Check if voter ID already exists
+    if (localStorage.getItem("voter_" + voterId)) {
+        alert("Voter ID already registered.");
+        return;
+    }
+
+    // Save voter
+    localStorage.setItem("voter_" + voterId, JSON.stringify({
+        fullName: fullName,
+        dob: dob
+    }));
+
+    // Start session (20 min)
+    startSession(voterId);
+
+    alert("Registration successful!");
+    window.location.href = "vote.html";
+}
+</script>
+
+
+</body>
+</html>
+

@@ -6,334 +6,327 @@
 
 <!-- Chart.js -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <!-- Web3.js -->
 <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
 
 <style>
-body{
-  margin:20px;
-  font-family:'Roboto',sans-serif;
-  background:#f9f9f9;
-  color:#8c4545;
-  display:flex;
-  justify-content:center;
-}
-.container{
-  background:#fff;
-  padding:30px 40px;
-  border-radius:15px;
-  box-shadow:5px 5px 20px rgba(165,65,65,0.15);
-  width:100%;
-  max-width:650px;
-}
-.card{
-  border:1.5px solid #d87575;
-  border-radius:12px;
-  padding:25px 30px;
-  margin-bottom:25px;
-}
-button{
-  width:100%;
-  padding:12px;
-  background:linear-gradient(135deg,#8c4545,#b76363);
-  border:none;
-  border-radius:10px;
-  color:#fff;
-  font-weight:700;
-  cursor:pointer;
-  margin-top:10px;
-}
-button:hover{
-  background:linear-gradient(135deg,#a04444,#c05a5a);
-}
-input{
-  width:100%;
-  padding:10px;
-  margin-bottom:10px;
-  border:1.5px solid #8c4545;
-  border-radius:8px;
-}
-.vote-note{
-  background:#fff3cd;
-  border-left:5px solid #ffc107;
-  padding:10px;
-  margin-bottom:15px;
-}
-#logoutBtn{
-  display:none;
-  background:#666;
-}
-footer{
-  text-align:center;
-  margin-top:20px;
-}
+  body { margin:20px; font-family: 'Roboto', sans-serif; background-color:#f9f9f9; color:#8c4545; display:flex; justify-content:center; }
+  .container { background:#fff; padding:30px 40px; border-radius:15px; box-shadow:5px 5px 20px rgba(165,65,65,0.15); width:100%; max-width:650px; box-sizing:border-box; }
+  .container h1, .container h3, .container p.subtitle { text-align:center; margin:0 0 20px; }
+  .subtitle { color:#8c4545; font-size:14px; font-weight:500; }
+  .card { border:1.5px solid #d87575; border-radius:12px; padding:25px 30px; margin-bottom:30px; box-sizing:border-box; }
+  .card h3 { color:#333; font-weight:700; margin-bottom:20px; }
+  input[type="text"], input[type="date"], input[type="file"] { width:100%; padding:12px 15px; margin-bottom:15px; border:1.5px solid #8c4545; border-radius:8px; font-size:15px; box-sizing:border-box; transition:border-color 0.3s ease; }
+  input[type="text"]:focus, input[type="date"]:focus { border-color:#8c4545; outline:none; }
+  button { width:100%; padding:14px 0; background:linear-gradient(135deg,#8c4545,#b76363); border:none; border-radius:10px; font-weight:700; color:white; cursor:pointer; transition:background 0.3s ease; margin-top:10px; }
+  button:hover { background:linear-gradient(135deg,#a04444,#c05a5a); }
+  .vote-note { background:#fff3cd; border-left:5px solid #ffc107; padding:12px 15px; margin-bottom:20px; border-radius:6px; font-size:14px; }
+  .terms-check { margin-top:10px; font-size:14px; display:block; }
+  footer { text-align:center; margin-top:30px; font-size:14px; color:#8c4545; }
+  canvas { margin-top:15px; }
+  .login-options { display:flex; justify-content:space-around; margin-bottom:20px; }
+  .login-options button { width:45%; padding:10px 0; font-size:14px; }
+  
+  /* Candidate styling */
+  .candidate-card { display:flex; align-items:center; border:1px solid #c05a5a; border-radius:15px; padding:15px; margin-bottom:15px; background:#fdfdfd; }
+  .candidate-card img { border-radius:50%; width:100px; height:60px; object-fit:cover; margin-right:15px; }
+  .candidate-info { flex:1; }
+  .candidate-info strong { font-size:16px; color:#ca5a5a; }
+  .party-sign { width:30px; height:30px; margin-left:10px; vertical-align:middle; }
 </style>
 </head>
-
 <body>
 <div class="container">
+  <h1>🗳️ Online Voting System</h1>
+  <p class="subtitle">Secure • Transparent • Blockchain-Based</p>
 
-<h1 style="text-align:center;">🗳️ Online Voting System</h1>
-<p style="text-align:center;">Secure • Transparent • Blockchain-Based</p>
+  <!-- Election Status -->
+  <div class="card">
+    <h3>Election Status</h3>
+    <p id="electionStatus">Loading...</p>
+  </div>
 
-<!-- AUTH CARD -->
-<div class="card" id="authCard">
-  <h3>Voter Registration</h3>
-  <input type="text" id="fullName" placeholder="Full Name" required />
-  <input type="date" id="dob" required/>
-  <input type="text" id="voterIdInput" placeholder="Enter Voter ID" required />
-  <button onclick="loginVoter()">Register</button>
-  <p id="authMsg"></p>
-</div>
+  <p id="electionTimer">⏳ Time remaining: --:--:--</p>
 
-<!-- VOTE CARD -->
-<div class="card" id="voteCard" style="display:none;">
-  <h3>Cast Your Vote</h3>
-  <p class="vote-note">You can vote only once. Your vote is securely recorded.</p>
+  <!-- Registration/Login with options -->
+  <div class="card" id="authCard">
+    <h3>Register / Login</h3>
 
-  <div id="positions"></div>
+    <p>Please choose your login method:</p>
+    <div class="login-options">
+      <button id="voterIdBtn">Login with Voter ID</button>
+      <button id="scanCardBtn">Scan Citizenship Card</button>
+    </div>
 
-  <label>
-    <input type="checkbox" id="acceptTerms" />
-    I agree to Terms & Conditions
-  </label>
+    <!-- Voter ID Form -->
+    <form id="voterIdForm" style="display:none;">
+      <input type="text" id="voterIdInput" placeholder="Enter Voter ID" required />
+      <input type="text" id="fullName" placeholder="Full Name" />
+      <input type="date" id="dob" placeholder="Date of Birth" />
+      <button type="submit">Submit</button>
+    </form>
 
-  <button onclick="submitVote()">Submit Vote</button>
-  <button onclick="goBack()" style="background:#666;">← Back</button>
-  <button id="logoutBtn" onclick="logout()">LogOut</button>
-  <p id="voteMsg"></p>
-</div>
+    <!-- Citizenship Scan -->
+    <div id="scanCardArea" style="display:none;">
+      <p>Please scan your citizenship card:</p>
+      <input type="file" id="citizenshipScan" accept="image/*" capture="environment" />
+      <button id="submitScan">Submit Scan</button>
+    </div>
 
-<!-- RESULTS -->
-<div class="card">
-  <h3>📊 Live Voting Results</h3>
-  <canvas id="voteChart"></canvas>
-</div>
+    <p id="authMsg"></p>
+  </div>
 
-<footer>&copy; 2026 Blockchain Voting System</footer>
+  <!-- Voting -->
+  <div class="card" id="voteCard" style="display:none;">
+    <h3>Cast Your Vote</h3>
+    <p class="vote-note">You can vote only once. Your vote is securely recorded on blockchain.</p>
+    <div id="positions"></div>
+    <label class="terms-check"><input type="checkbox" id="acceptTerms" /> I agree to Terms & Conditions</label>
+    <button id="submitVoteBtn" type="button" onclick="submitVote()">Submit Vote</button>
+    <button onclick="goBack()" style="background:#666;">← Back</button>
+    <button id="logoutBtn" style="display:none;" onclick="logout()">Logout</button>
+    <p id="voteMsg"></p>
+  </div>
+
+  <!-- Voting results -->
+  <div class="card">
+    <h3>📊 Live Voting Results</h3>
+    <canvas id="voteChart"></canvas>
+  </div>
+
+  <footer>&copy; 2026 Blockchain Voting System. All rights reserved;</footer>
 </div>
 
 <script>
-// ================= VARIABLES =================
-let sessionVoter = null;
+// ===============================
+// Candidate Data with Party Logo & Profile Image
+// ===============================
+const candidates = [
+  {name:"John Doe", party:"Democratic Party", partySign:"images/dem_sign.png", bio:"Experienced politician advocating education & healthcare.", image:"images/john_doe.jpg", position:"President"},
+  {name:"Emma Watson", party:"Republican Party", partySign:"images/rep_sign.png", bio:"Entrepreneur & community leader focusing on economy.", image:"images/emma_watson.jpg", position:"President"},
+  {name:"Alex Sharma", party:"Progressive Party", partySign:"images/prog_sign.png", bio:"Sustainable development & youth empowerment.", image:"images/alex_sharma.jpg", position:"Prime Minister"},
+  {name:"Maya Rai", party:"Green Party", partySign:"images/green_sign.png", bio:"Environmental activist promoting renewable energy.", image:"images/maya_rai.jpg", position:"Prime Minister"},
+  {name:"Sita Thapa", party:"Independent", partySign:"images/ind_sign.png", bio:"Focused on local governance & public welfare.", image:"images/sita_thapa.jpg", position:"Mayor"},
+  {name:"Ram KC", party:"National Party", partySign:"images/nat_sign.png", bio:"Community organizer & urban development advocate.", image:"images/ram_kc.jpg", position:"Mayor"}
+];
 
-const candidates = {
-  President: [
-    { name: "John Doe" },
-    { name: "Emma Watson" }
-  ],
-  PrimeMinister: [
-    { name: "Alex Sharma" },
-    { name: "Maya Rai" }
-  ],
-  Mayor: [
-    { name: "Sita Thapa" },
-    { name: "Ram KC" }
-  ]
-};
+// ===============================
+// Display candidates dynamically
+// ===============================
+function displayCandidates() {
+  const positionsContainer = document.getElementById("positions");
+  positionsContainer.innerHTML="";
+  const positions = [...new Set(candidates.map(c=>c.position))];
 
-// ================= LOGIN =================
-function loginVoter(){
-  const id = document.getElementById('voterIdInput').value.trim();
-  if(!id){
-    document.getElementById('authMsg').textContent = "Enter Voter ID";
-    return;
-  }
-  sessionVoter = id;
-  document.getElementById('authCard').style.display = 'none';
-  document.getElementById('voteCard').style.display = 'block';
-}
-
-// ================= DISPLAY CANDIDATES =================
-function displayCandidates(){
-  const container = document.getElementById('positions');
-  container.innerHTML = "";
-  Object.keys(candidates).forEach(pos => {
-    let html = `<h4>${pos}</h4>`;
-    candidates[pos].forEach(c => {
-      html += `
-        <label>
-          <input type="radio" name="${pos}" value="${c.name}">
-          ${c.name}
-        </label><br>
+  positions.forEach(pos=>{
+    const posDiv = document.createElement("div");
+    posDiv.innerHTML = `<h4>${pos}</h4>`;
+    candidates.filter(c=>c.position===pos).forEach(c=>{
+      const div = document.createElement("div");
+      div.className = "candidate-card";
+      div.innerHTML = `
+        <img src="${c.image}" alt="${c.name}">
+        <div class="candidate-info">
+          <strong>${c.name}</strong>
+          <img class="party-sign" src="${c.partySign}" alt="${c.party}">
+          <br><small>${c.party}</small><br>
+          <small>${c.bio}</small><br>
+          <label><input type="radio" name="${pos.replace(" ","")}" value="${c.name}"> Vote</label>
+        </div>
       `;
+      posDiv.appendChild(div);
     });
-    container.innerHTML += html + "<hr>";
+    positionsContainer.appendChild(posDiv);
   });
 }
 
-// ================= CHART =================
-let voteLedger = [];
-let voteChart;
-
-function getAllCandidateNames(){
-  let names = [];
-  Object.values(candidates).forEach(list=>{
-    list.forEach(c=>names.push(c.name));
-  });
-  return names;
-}
-
-function initChart(){
-  const ctx = document.getElementById('voteChart').getContext('2d');
-  const labels = getAllCandidateNames();
-  voteChart = new Chart(ctx,{
-    type:'bar',
-    data:{
-      labels: labels,
-      datasets:[{
-        label:'Votes',
-        data: Array(labels.length).fill(0),
-        backgroundColor:['#007bff','#28a745','#ffc107','#ff6384','#36a2eb','#ff9f40']
-      }]
-    },
-    options:{
-      responsive:true,
-      scales:{y:{beginAtZero:true, stepSize:1}}
-    }
-  });
-}
-
-function addVote(candidate){
-  voteLedger.push(candidate);
-  updateChart();
-}
-
-function updateChart(){
-  const labels = voteChart.data.labels;
-  voteChart.data.datasets[0].data =
-    labels.map(name => voteLedger.filter(v => v === name).length);
-  voteChart.update();
-}
-
-// ================= WEB3 / BLOCKCHAIN =================
-let votingContract;
-let accounts = [];
-
-const contractAddress = "0x1234567890AbcdEF1234567890aBcdef12345678"; 
+// ===============================
+// Web3 / Blockchain Setup
+// ===============================
+let votingContract; let accounts;
+const contractAddress = "0x857436d0876B0A8B57eF66b0bE264bEBFBC30FEe";
 const contractABI = [
-  {
-    "inputs":[
-      {"internalType":"bytes32","name":"_president","type":"bytes32"},
-      {"internalType":"bytes32","name":"_primeMinister","type":"bytes32"},
-      {"internalType":"bytes32","name":"_mayor","type":"bytes32"}
-    ],
-    "name":"castVote",
-    "outputs":[],
-    "stateMutability":"nonpayable",
-    "type":"function"
-  }
+  {"inputs":[],"name":"admin","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+  {"inputs":[],"name":"electionActive","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+  {"inputs":[{"internalType":"bytes32","name":"_president","type":"bytes32"},{"internalType":"bytes32","name":"_primeMinister","type":"bytes32"},{"internalType":"bytes32","name":"_mayor","type":"bytes32"}],"name":"castVote","outputs":[],"stateMutability":"nonpayable","type":"function"}
 ];
 
 async function initBlockchain(){
   if(window.ethereum){
     window.web3 = new Web3(window.ethereum);
     try {
-      accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+      await window.ethereum.request({ method: 'eth_requestAccounts' });
+      accounts = await window.web3.eth.getAccounts();
       votingContract = new window.web3.eth.Contract(contractABI, contractAddress);
-      console.log("✅ MetaMask connected:", accounts[0]);
-    } catch(err){
-      console.error(err);
-      alert("❌ MetaMask connection failed");
-    }
-  } else {
-    alert("❌ Install MetaMask to use this app!");
-  }
+      console.log("✅ Web3 connected:", accounts[0]);
+      startElectionTimer();
+    } catch(err){ console.error(err); alert("❌ Failed to connect MetaMask"); }
+  } else { alert("❌ Install MetaMask to use this app!"); }
 }
-
 initBlockchain();
 
+// ===============================
 // SHA-256 hashing
+// ===============================
 async function sha256(message){
-  const msgBuffer = new TextEncoder().encode(message);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-  return '0x'+Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    const msgBuffer = new TextEncoder().encode(message);
+    const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+    return '0x'+Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 
-// ================= SUBMIT VOTE =================
+// ===============================
+// Chart.js Voting
+// ===============================
+let voteLedger=[]; let voteChart;
+function initChart(){
+  const ctx=document.getElementById('voteChart').getContext('2d');
+  voteChart=new Chart(ctx,{
+    type:'bar',
+    data:{ labels:candidates.map(c=>c.name),
+           datasets:[{label:'Votes',data:Array(candidates.length).fill(0),
+           backgroundColor:['#007bff','#28a745','#ffc107','#ff6384','#36a2eb','#ff9f40'] }]},
+    options:{ responsive:true, scales:{y:{beginAtZero:true, stepSize:1}} }
+  });
+  updateChart();
+}
+function addVote(candidate){ voteLedger.push({vote:{candidate}}); updateChart(); }
+function updateChart(){ 
+  const labels=voteChart.data.labels;
+  voteChart.data.datasets[0].data = labels.map(name=>{
+    let count=0;
+    for(const v of voteLedger) for(const pos in v.vote) if(v.vote[pos]===name) count++;
+    return count;
+  });
+  voteChart.update();
+}
+
+// ===============================
+// Registration/Login with Options
+// ===============================
+let sessionVoter=null;
+const voterIdBtn = document.getElementById('voterIdBtn');
+const scanCardBtn = document.getElementById('scanCardBtn');
+const voterIdForm = document.getElementById('voterIdForm');
+const scanCardArea = document.getElementById('scanCardArea');
+
+voterIdBtn.addEventListener('click',()=>{ voterIdForm.style.display='block'; scanCardArea.style.display='none'; });
+scanCardBtn.addEventListener('click',()=>{ scanCardArea.style.display='block'; voterIdForm.style.display='none'; });
+
+voterIdForm.addEventListener('submit',(e)=>{
+    e.preventDefault();
+    const voterId=document.getElementById('voterIdInput').value.trim();
+    const fullName=document.getElementById('fullName').value.trim();
+    const dob=document.getElementById('dob').value;
+    const authMsg=document.getElementById('authMsg');
+
+    if(!voterId || !dob){ authMsg.textContent='Voter ID and DOB required.'; return; }
+
+    const birthDate=new Date(dob); const today=new Date();
+    let age=today.getFullYear()-birthDate.getFullYear();
+    const m=today.getMonth()-birthDate.getMonth();
+    if(m<0||(m===0 && today.getDate()<birthDate.getDate())) age--;
+    if(age<18){ authMsg.textContent='You must be 18+ to vote.'; return; }
+
+    if(!localStorage.getItem('voter_'+voterId)) localStorage.setItem('voter_'+voterId, JSON.stringify({fullName,dob}));
+
+    sessionVoter=voterId;
+    authMsg.textContent=`Welcome ${fullName}!`;
+    document.getElementById('authCard').style.display='none';
+    document.getElementById('voteCard').style.display='block';
+    displayCandidates();
+});
+
+// Scan submission
+document.getElementById('submitScan').addEventListener('click',()=>{
+    const fileInput = document.getElementById('citizenshipScan');
+    const authMsg=document.getElementById('authMsg');
+    if(fileInput.files.length === 0){ alert("Please select a file!"); return; }
+    const file=fileInput.files[0];
+    console.log("Scanned file:",file);
+    authMsg.textContent=`Scanned file received: ${file.name}. Please confirm details.`;
+});
+
+// ===============================
+// Go Back & Logout
+// ===============================
+function goBack(){ sessionVoter=null; document.getElementById('authCard').style.display='block'; document.getElementById('voteCard').style.display='none'; }
+function logout(){ sessionVoter=null; document.getElementById('authCard').style.display='block'; document.getElementById('voteCard').style.display='none'; }
+
+// ===============================
+// Submit Vote
+// ===============================
 async function submitVote(){
-  const voteMsg = document.getElementById('voteMsg');
+    if(!sessionVoter){ alert('Please register/login.'); return; }
+    const voteMsg=document.getElementById('voteMsg');
+    if(!document.getElementById('acceptTerms').checked){ voteMsg.textContent='You must accept Terms & Conditions'; return; }
+    if(localStorage.getItem('voted_'+sessionVoter)){ voteMsg.textContent='You already voted!'; return; }
 
-  if(!sessionVoter){
-    alert("Login first");
-    return;
-  }
-
-  if(!document.getElementById('acceptTerms').checked){
-    voteMsg.textContent = "Accept terms first";
-    return;
-  }
-
-  if(localStorage.getItem('voted_'+sessionVoter)){
-    voteMsg.textContent = "You already voted!";
-    return;
-  }
-
-  if(!votingContract || accounts.length===0){
-    voteMsg.textContent = "Connect MetaMask first";
-    return;
-  }
-
-  const positions = Object.keys(candidates);
-  const voteData = {};
-
-  for(const pos of positions){
-    const choice = document.querySelector(`input[name="${pos}"]:checked`);
-    if(!choice){
-      voteMsg.textContent = `Select ${pos}`;
-      return;
+    const positions=['President','PrimeMinister','Mayor']; const voteData={};
+    for(const pos of positions){
+        const choice=document.querySelector(`input[name="${pos}"]:checked`);
+        if(!choice){ voteMsg.textContent=`Select candidate for ${pos}`; return; }
+        voteData[pos]=choice.value;
     }
-    voteData[pos] = choice.value;
-  }
 
-  voteMsg.textContent = "⏳ Confirm transaction in MetaMask...";
+    voteMsg.textContent='⏳ Submitting vote... Confirm in MetaMask';
+    const presHash=await sha256(voteData['President']);
+    const primeHash=await sha256(voteData['PrimeMinister']);
+    const mayorHash=await sha256(voteData['Mayor']);
 
-  try{
-    const presHash = await sha256(voteData['President']);
-    const primeHash = await sha256(voteData['PrimeMinister']);
-    const mayorHash = await sha256(voteData['Mayor']);
-
-    await votingContract.methods.castVote(presHash, primeHash, mayorHash)
-      .send({ from: accounts[0], gas: 500000 })
-      .on('receipt', receipt => {
-        voteMsg.textContent = "✅ Vote submitted successfully on blockchain!";
-        localStorage.setItem('voted_'+sessionVoter,'true');
-        document.getElementById('logoutBtn').style.display = 'block';
-        for(const pos in voteData) addVote(voteData[pos]);
-      })
-      .on('error', err=>{
-        console.error(err);
-        voteMsg.textContent = "❌ Transaction failed or rejected";
-      });
-  } catch(err){
-    console.error(err);
-    voteMsg.textContent = "❌ Error sending transaction";
-  }
+    if(votingContract && accounts && accounts.length>0){
+        votingContract.methods.castVote(presHash,primeHash,mayorHash)
+            .send({from:accounts[0], gas:500000})
+            .on('receipt', r=>{
+                voteMsg.textContent='✅ Vote submitted successfully and stored securely in blockchain!';
+                for(const pos in voteData) addVote(voteData[pos]);
+                localStorage.setItem('voted_'+sessionVoter,'true');
+            })
+            .on('error', e=>{
+                voteMsg.textContent='❌ Transaction failed! Make sure MetaMask is on Ganache and account has ETH.';
+                console.error('Vote error:', e);
+            });
+    }
 }
 
-// GOBACK //
-
-function goBack(){
-  sessionVoter = null;
-  document.getElementById('authCard').style.display='block';
-  document.getElementById('voteCard').style.display='none';
-  document.getElementById('logoutBtn').style.display='none';
+// ===============================
+// Election Timer
+// ===============================
+function getElectionTimes(){
+    const today=new Date();
+    const start=new Date(today.getFullYear(),today.getMonth(),today.getDate(),11,58,0);
+    const end=new Date(today.getFullYear(),today.getMonth(),today.getDate(),12,0,0);
+    return {start,end};
 }
 
-// ================= LOGOUT =================
-function logout(){
-  sessionVoter = null;
-  document.getElementById('authCard').style.display='block';
-  document.getElementById('voteCard').style.display='none';
-  document.getElementById('logoutBtn').style.display='none';
+function startElectionTimer(){
+    const timerEl=document.getElementById("electionTimer");
+    const voteBtn=document.getElementById("submitVoteBtn");
+    const statusEl=document.getElementById("electionStatus");
+    const {start,end}=getElectionTimes();
+
+    const interval=setInterval(async ()=>{
+        const now=new Date();
+        let active=false;
+        try{ active=await votingContract.methods.electionActive().call(); }catch(err){ console.error(err); }
+
+        if(now<start){ timerEl.innerText="⏳ Election has not started yet"; voteBtn.disabled=true; statusEl.innerText=active?"🟢 Election is ACTIVE (but not started yet)":"🔴 Election is NOT ACTIVE"; }
+        else if(now>end){ timerEl.innerText="⛔ Election ended"; voteBtn.disabled=true; statusEl.innerText=active?"🟢 Election was ACTIVE":"🔴 Election was NOT ACTIVE"; clearInterval(interval); }
+        else{
+            const diff=end-now;
+            const hours=Math.floor(diff/(1000*60*60));
+            const minutes=Math.floor((diff%(1000*60*60))/(1000*60));
+            const seconds=Math.floor((diff%(1000*60))/1000);
+            timerEl.innerText=`🕒 Time remaining: ${hours}h ${minutes}m ${seconds}s`;
+            if(active){ statusEl.innerText="🟢 Election is ACTIVE"; voteBtn.disabled=false; }
+            else{ statusEl.innerText="🔴 Election is NOT ACTIVE"; voteBtn.disabled=true; }
+        }
+    },1000);
 }
 
-// ================= INIT =================
-window.onload = () => {
-  initChart();
-  displayCandidates();
-};
+// ===============================
+// Initialize Chart & Candidates
+// ===============================
+window.onload = () => { initChart(); displayCandidates(); };
 </script>
 </body>
 </html>
