@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 
-// sample public key
+// sample public key // 
+
 const publicKey = `-----BEGIN PUBLIC KEY-----
 YOUR_PUBLIC_KEY_HERE
 -----END PUBLIC KEY-----`;

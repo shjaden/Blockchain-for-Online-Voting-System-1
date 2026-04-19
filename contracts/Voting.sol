@@ -2,37 +2,31 @@
 pragma solidity ^0.8.0;
 
 contract Voting {
+
     address public admin;
     bool public electionActive;
 
     struct Candidate {
         string name;
+        string party;
         uint voteCount;
     }
 
     Candidate[] public candidates;
     mapping(address => bool) public hasVoted;
 
-    modifier onlyAdmin() {
-        require(msg.sender == admin, "You are not admin");
-        _;
-    }
-
-    modifier electionIsActive() {
-        require(electionActive, "Election not active");
-        _;
-    }
-
-    constructor(string[] memory _candidates) {
+    constructor() {
         admin = msg.sender;
-        electionActive = false;
+        electionActive = false; // IMPORTANT FIX
 
-        for (uint i = 0; i < _candidates.length; i++) {
-            candidates.push(Candidate({
-                name: _candidates[i],
-                voteCount: 0
-            }));
-        }
+        candidates.push(Candidate("Sapna Thapa", "Democratic", 0));
+        candidates.push(Candidate("Sajan Shrestha", "Republican", 0));
+        candidates.push(Candidate("Alex Sharma", "Progressive", 0));
+    }
+
+    modifier onlyAdmin() {
+        require(msg.sender == admin, "Not admin");
+        _;
     }
 
     function startElection() public onlyAdmin {
@@ -43,20 +37,30 @@ contract Voting {
         electionActive = false;
     }
 
-    function vote(uint _candidateId) public electionIsActive {
-        require(!hasVoted[msg.sender], "Already voted");
-        require(_candidateId < candidates.length, "Invalid candidate");
+    function addCandidate(string memory _name, string memory _party) public onlyAdmin {
+        candidates.push(Candidate(_name, _party, 0));
+    }
 
-        candidates[_candidateId].voteCount++;
+   function removeCandidate(uint index) public {
+    require(msg.sender == admin, "Only admin");
+
+    require(index < candidates.length, "Invalid index");
+
+    for(uint i = index; i < candidates.length - 1; i++){
+        candidates[i] = candidates[i + 1];
+    }
+
+    candidates.pop();
+}
+
+    function castVote(bytes32, bytes32, bytes32) public {
+        require(electionActive, "Election not active");
+        require(!hasVoted[msg.sender], "Already voted");
+
         hasVoted[msg.sender] = true;
     }
 
-    function getCandidate(uint _id) public view returns (string memory, uint) {
-        Candidate memory c = candidates[_id];
-        return (c.name, c.voteCount);
-    }
-
-    function getCandidateCount() public view returns (uint) {
-        return candidates.length;
+    function getCandidates() public view returns (Candidate[] memory) {
+    return candidates;
     }
 }

@@ -10,7 +10,8 @@ function logout() {
     window.location.href = "index.html";
 }
 
-// Auto logout
+// Auto logout // 
+
 setInterval(function() {
     const expiry = localStorage.getItem("sessionExpiry");
     if (expiry && Date.now() > expiry) {

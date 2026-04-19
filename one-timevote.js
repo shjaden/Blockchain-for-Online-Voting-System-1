@@ -1,30 +1,25 @@
-function selectCandidate(name) {
-    document.getElementById("candidate").value = name;
+const client = require("../database");
+
+async function oneTimeVote(req, res, next) {
+    const { voter_id } = req.body;
+
+    try {
+        const result = await client.query(
+            "SELECT has_voted FROM voters WHERE voter_id = $1",
+            [voter_id]
+        );
+
+        if (result.rows[0].has_voted) {
+            return res.status(403).json({
+                message: "You have already voted. Double voting is not allowed."
+            });
+        }
+
+        next();
+
+    } catch (err) {
+        return res.status(500).json({ message: "Server error" });
+    }
 }
 
-function castVote() {
-    const voterId = document.getElementById("voterId").value.trim();
-    const candidate = document.getElementById("candidate").value;
-
-    if (voterId === "" || candidate === "") {
-        alert("Enter Voter ID and select a candidate.");
-        return;
-    }
-
-    // Check registration
-    if (!localStorage.getItem("voter_" + voterId)) {
-        alert("Invalid Voter ID. Please register first.");
-        return;
-    }
-
-    // One-time vote check
-    if (localStorage.getItem("voted_" + voterId)) {
-        alert("You have already voted.");
-        return;
-    }
-
-    // Mark voted
-    localStorage.setItem("voted_" + voterId, "true");
-
-    alert("Vote cast successfully for " + candidate);
-}
+module.exports = oneTimeVote;

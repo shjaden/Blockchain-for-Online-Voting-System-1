@@ -8,31 +8,36 @@ function vote() {
         return;
     }
 
-    // Age check
+// Age check // 
+
     if (!isEligible(dob)) {
         alert('You must be 18 or above to vote.');
         return;
     }
 
-    // Voter ID check
+// Voter ID check // 
+
     if (!isVoterIdValid(voterId)) {
         alert('Invalid Voter ID.');
         return;
     }
 
-    // One-time vote check
+// One-time vote check // 
+
     if (hasVoted(voterId)) {
         alert('You have already voted!');
         return;
     }
 
-    // Mark as voted
+// Mark as voted // 
     markVoted(voterId);
 
-    // Record vote (dummy example)
+// Record vote // 
+
     votes[selectedCandidate] = votes[selectedCandidate] ? votes[selectedCandidate]+1 : 1;
     alert(`You voted for ${selectedCandidate}`);
 
-    // Update chart
+// Update chart // 
+
     updateChart();
 }

@@ -3,27 +3,128 @@
 <head>
   <meta charset="UTF-8">
   <title>Admin Panel - Blockchain Voting</title>
+
   <!-- Web3.js -->
   <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <!-- Admin JS -->
   <script src="admin.js" defer></script>
+
   <style>
-    #admin-controls { display: none; margin-top: 20px; }
-    button { padding: 10px 15px; margin: 5px; }
+  body {
+    font-family: Arial;
+    background: #f4f6f9;
+    padding: 30px;
+  }
+
+  h2 {
+    text-align: center;
+  }
+
+  .card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  }
+
+  button {
+    padding: 10px 15px;
+    margin: 5px;
+    background: #8c4545;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor:pointer;
+  }
+
+  button:hover {
+    background: #a85a5a;
+  }
+
+  input{
+    padding:10px;
+    margin:5px;
+    width:220px;
+  }
+
+  table {
+    width: 100%;
+    margin-top: 15px;
+    border-collapse: collapse;
+  }
+
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+  }
   </style>
 </head>
 <body>
-  <h2>Admin Dashboard</h2>
+  <h2>Online Voting System - Admin Dashboard</h2>
 
-  <!-- Connect wallet button -->
-  <button id="connectBtn" onclick="connectWallet()">Connect Wallet</button>
+<!-- Admin Login -->
+ <div id="loginBox">
+  <input id="adminUser" placeholder="Username">
+  <input id="adminPass" type="password" placeholder="Password">
+  <button onclick="adminLogin()">Login</button>
+</div>
+
+<!-- Connect wallet button -->
+  <div id="connectSection" style="display:none;">
+  <button onclick="connectWallet()">Connect Wallet</button>
+</div>
+
   <p id="account"></p>
   <p id="status">Election Status: Unknown</p>
 
-  <!-- Admin actions -->
-  <div id="admin-controls">
+<!-- Admin actions / Controls -->
+  <div id="admin-controls" style="display:none;">
+   
+  <div class="card">
     <button onclick="startElection()">Start Election</button>
     <button onclick="stopElection()">Stop Election</button>
   </div>
+
+<!-- Add Candidate -->
+  <div class="card">
+    <h3>Add Candidate</h3>
+    <input type="text" id="candidateName" placeholder="Name">
+    <input type="text" id="candidateParty" placeholder="Party">
+    <input type="text" id="candidateBio" placeholder="Bio">
+    <button onclick="addCandidate()">Add Candidate</button>
+  </div>
+
+
+<!-- Remove Candidate -->
+<div class="card">
+  <h3>Remove Candidate</h3>
+  <input type="number" id="candidateIndex" placeholder="Candidate Index">
+  <button onclick="removeCandidate()">Remove Candidate</button>
+</div>
+
+<!-- Live Results -->
+  <div class="card" style="margin-top:40px;">
+    <h3>📊 Live Voting Results</h3>
+    <canvas id="voteChart"></canvas>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Party</th>
+          <th>Votes</th>
+        </tr>
+      </thead>
+      <tbody id="resultsTable">
+        <!-- Dynamic Data -->
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+
 </body>
 </html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>OTP Verification</title>
+</head>
+<body>
+
+<h2>Enter OTP</h2>
+
+<input id="otp" placeholder="Enter OTP" />
+<button onclick="verifyOTP()">Verify</button>
+
+<script>
+async function verifyOTP() {
+    const otp = document.getElementById("otp").value;
+    const voter_id = localStorage.getItem("voter_id");
+
+    const res = await fetch("http://localhost:5000/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ voter_id, otp })
+    });
+
+    const data = await res.json();
+
+    alert(data.message);
+
+    if (data.message === "OTP verified. You can vote now.") {
+        window.location.href = "vote.html";
+    }
+}
+</script>
+
+</body>
+</html>

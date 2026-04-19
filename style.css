@@ -21,10 +21,18 @@ body {
 }
 
 .main-title {
-    font-size: 36px;
+    text-align: center;
+    font-size: 30px;
     font-weight: 700;
     color: #8c4545;
-    margin-bottom: 8px;
+    margin-bottom: 20px;
+}
+
+.footer-text {
+    text-align: center;
+    color: #8b3a3a; 
+    margin-top: 20px;
+    font-weight: 500;
 }
 
 .subtitle {
@@ -75,6 +83,57 @@ button {
     color: white;
     cursor: pointer;
     transition: background 0.3s ease;
+}
+
+#otpInput {
+    width: 100%;
+    max-width: 350px;
+    height: 50px;
+    padding: 12px 15px;
+    font-size: 20px;
+    text-align: center;
+    border-radius: 10px;
+    border: 2px solid #8c4545;
+    margin: 15px auto;
+    display: block;
+    letter-spacing: 5px; /* makes OTP look clean */
+}
+
+#otpInput:focus {
+    outline: none;
+    border-color: #a04444;
+    box-shadow: 0 0 5px rgba(160,68,68,0.5);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+}
+
+th {
+  background: #8c4545;
+  color: white;
+}
+
+tr:hover {
+  background: #f1f1f1;
+}
+
+#voteMsg {
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+#authMsg {
+  font-weight: bold;
+  margin-top: 10px;
 }
 
 button:hover {

@@ -2,124 +2,300 @@ let web3;
 let contract;
 let account;
 
-// Replace with your deployed contract address from Truffle
-const CONTRACT_ADDRESS = "0x857436d0876B0A8B57eF66b0bE264bEBFBC30FEe";
+// ------------ CONTRACT ADDRESS -----------------
+const CONTRACT_ADDRESS = "0xDF61CE5ab8A4F4cEe421B68252B8f2aAc12a5c49";
 
-// ABI must match your contract exactly
-const ABI = [
-    {
-      "inputs": [],
-      "stateMutability": "nonpayable",
-      "type": "constructor"
-    },
-    {
-      "inputs": [],
-      "name": "admin",
-      "outputs": [
-        {
-          "internalType": "address",
-          "name": "",
-          "type": "address"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
-    },
-    {
-      "inputs": [],
-      "name": "electionActive",
-      "outputs": [
-        {
-          "internalType": "bool",
-          "name": "",
-          "type": "bool"
-        }
-      ],
-      "stateMutability": "view",
-      "type": "function",
-      "constant": true
-    },
-    {
-      "inputs": [],
-      "name": "startElection",
-      "outputs": [],
-      "stateMutability": "nonpayable",
-      "type": "function"
-    },
-    {
-      "inputs": [],
-      "name": "stopElection",
-      "outputs": [],
-      "stateMutability": "nonpayable",
-      "type": "function"
-    }
+// -------------- ABI --------------------------
+const ABI =  [
+  {
+    "inputs": [],
+    "name": "admin",
+    "outputs": [{"internalType": "address", "name": "", "type": "address"}],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "electionActive",
+    "outputs": [{"internalType": "bool", "name": "", "type": "bool"}],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "startElection",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "stopElection",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {"internalType": "string","name":"_name","type":"string"},
+      {"internalType": "string","name":"_party","type":"string"}
+    ],
+    "name": "addCandidate",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [{"internalType":"uint256","name":"index","type":"uint256"}],
+    "name": "removeCandidate",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "getCandidates",
+    "outputs": [
+      {
+        "components": [
+          {"internalType":"string","name":"name","type":"string"},
+          {"internalType":"string","name":"party","type":"string"},
+          {"internalType":"uint256","name":"voteCount","type":"uint256"}
+        ],
+        "internalType":"struct Voting.Candidate[]",
+        "name":"",
+        "type":"tuple[]"
+      }
+    ],
+    "stateMutability": "view",
+    "type":"function"
+  }
 ];
 
-// Connect wallet
+
+// -------------- ADMIN LOGIN ---------------
+async function adminLogin() {
+try {
+  const username = document.getElementById("adminUser").value;
+  const password = document.getElementById("adminPass").value;
+
+  const res = await fetch("http://localhost:5000/admin-login", {
+    method: "POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify({ username, password })
+  });
+
+  const data = await res.json();
+
+  if (data.status === "success") {
+    alert("Login Successful");
+
+    const loginBox = document.getElementById("loginBox");
+      if (loginBox) loginBox.style.display = "none";
+    
+    const connectSection = document.getElementById("connectSection");
+      if (connectSection) {
+        connectSection.style.display = "block";
+      }else {
+        console.log("connectSection not found");
+      }
+
+  } else {
+    alert("Invalid admin credentials");
+  }
+
+  } catch (err) {
+    console.error(err);
+    alert("Login error");
+  }
+}
+
+
+// --------------- Connect wallet ---------------
 async function connectWallet() {
     if (!window.ethereum) { alert("MetaMask required"); return; }
 
-    try {
         web3 = new Web3(window.ethereum);
-        const accounts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        const accounts = (await window.ethereum.request({ method: "eth_requestAccounts" }));
         account = accounts[0];
         document.getElementById("account").innerText = "Connected: " + account;
 
         contract = new web3.eth.Contract(ABI, CONTRACT_ADDRESS);
 
-        // Show admin controls
+// ------- CHECK ADMIN (Verify Admin Wallet) ------------
+    const admin = await contract.methods.admin().call();
+
+    if (admin.toLowerCase() !== account.toLowerCase()) {
+        alert("You are not admin");
+        return;
+    }
+
+// ------------ SHOW ADMIN CONTROLS -----------
         document.getElementById("admin-controls").style.display = "block";
 
-        // Update status immediately
-        await updateStatus();
+// --------------- UPDATE STATUS IMMEDIATELY ---------------
+        updateStatus();
+        loadResults();
+        loadChart();
 
-        // Keep updating every 3 seconds
-        setInterval(updateStatus, 3000);
-
-    } catch (err) {
-        console.error("Wallet connection failed:", err);
-        alert("Failed to connect wallet. Make sure MetaMask is on Ganache network.");
+// ------------- KEEPS UPDATING EVERY 3 SECONDS ----------------
+        setInterval(() => {
+            updateStatus();
+            loadResults();
+            loadChart();
+        }, 3000);
     }
-}
 
-// Start election
+// ---------------- START ELECTION ----------------
 async function startElection() {
-    if (!contract || !account) { alert("Connect wallet first"); return; }
-
-    try {
-        await contract.methods.startElection().send({ from: account, gas: 300000 });
-        alert("Election started!");
-        await updateStatus();
-    } catch (err) {
-        console.error("Failed to start election:", err);
-        alert("Transaction failed. Make sure you are using the admin account.");
-    }
+  await contract.methods.startElection().send({ from: account, gas: 300000 });
+  alert("Election started!");
+  updateStatus();
 }
 
-// Stop election
+// --------------- STOP ELECTION ----------------------
 async function stopElection() {
-    if (!contract || !account) { alert("Connect wallet first"); return; }
-
-    try {
-        await contract.methods.stopElection().send({ from: account, gas: 300000 });
-        alert("Election stopped!");
-        await updateStatus();
-    } catch (err) {
-        console.error("Failed to stop election:", err);
-        alert("Transaction failed. Make sure you are using the admin account.");
-    }
+  await contract.methods.stopElection().send({ from: account, gas: 300000 });
+  alert("Election stopped!");
+  updateStatus();
 }
 
-// Update election status
+// ------------- UPDATE ELECTION STATUS -------
 async function updateStatus() {
     if (!contract) return;
 
     try {
-        const active = await contract.methods.electionActive().call({ from: account });
+        const active = await contract.methods.electionActive().call();
         document.getElementById("status").innerText = active ? "Election Status: ACTIVE" : "Election Status: INACTIVE";
     } catch (err) {
-        console.error("Failed to get election status:", err);
+        console.error(err);
         document.getElementById("status").innerText = "Election Status: Unknown";
+    }
+}
+
+// ---------------- ADD CANDIDATE ----------------
+async function addCandidate() {
+    try {
+        const name = document.getElementById("candidateName").value;
+        const party = document.getElementById("candidateParty").value;
+
+        if (!name || !party) {
+            alert("Enter candidate details");
+            return;
+        }
+
+        await contract.methods.addCandidate(name, party)
+            .send({ from: account, gas: 300000 });
+
+        alert("Candidate Added Successfully");
+
+        loadResults();
+        loadChart();
+
+    } catch (err) {
+        console.error(err);
+        alert("Failed to add candidate");
+    }
+}
+
+
+// ---------------REMOVE CANDIDATE ----------------- 
+async function removeCandidate() {
+  try {
+    const index = document.getElementById("candidateIndex").value;
+
+    if (index === "") {
+      alert("Enter candidate index");
+      return;
+    }
+
+    await contract.methods.removeCandidate(index)
+      .send({ from: account, gas: 500000 });
+
+    alert("Candidate Removed Successfully");
+
+    loadResults();
+    loadChart();
+
+  } catch (err) {
+    console.error(err);
+    alert("Error: " + err.message);
+  }
+}
+
+// ---------------- LOAD LIVE RESULTS (RESULTES TABLE) ----------------
+async function loadResults() {
+    const table = document.getElementById("resultsTable");
+    table.innerHTML = "";
+
+    try {
+        const candidates = await contract.methods.getCandidates().call();
+        console.log("Candidates:", candidates);
+
+        const count = candidates.length;
+        console.log("Candidate Count:", count);
+
+        if (count == 0) {
+            table.innerHTML = `
+                <tr><td colspan="3">No candidates yet</td></tr>
+            `;
+            return;
+        }
+
+        candidates.forEach(c => {
+
+                const row = `
+                <tr>
+                    <td>${c.name}</td>
+                    <td>${c.party}</td>
+                    <td>${c.voteCount}</td>
+                </tr>
+            `;
+            table.innerHTML += row;
+        });
+
+    } catch (err) {
+        console.error("Load results error:", err);
+        document.getElementById("resultsTable").innerHTML =
+            `<tr><td colspan="3">Error loading results (check contract)</td></tr>`;
+    }
+}
+
+
+// ------------------- LOAD CHART ----------------
+let chart;
+
+async function loadChart() {
+    try {
+        const res = await fetch("http://localhost:5000/results");
+        const data = await res.json();
+
+        const labels = data.map(d => d.candidate);
+        const votes = data.map(d => Number(d.votes));
+
+        const ctx = document.getElementById("voteChart").getContext("2d");
+
+        if (chart) chart.destroy();
+
+        chart = new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: "Votes",
+                    data: votes,
+                    backgroundColor: "#8c4545"
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: true }
+                }
+            }
+        });
+
+    } catch (err) {
+        console.error("Chart error:", err);
     }
 }
